@@ -2,16 +2,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "ProjectHub",
+    name: "Folio",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "ProjectHub", targets: ["ProjectHub"])
+        .executable(name: "Folio", targets: ["Folio"])
     ],
     targets: [
         .executableTarget(
-            name: "ProjectHub",
+            name: "Folio",
             path: "Sources/ProjectHub"
         )
     ]

@@ -5,8 +5,15 @@
 <h1 align="center">Folio</h1>
 
 <p align="center">
-  <strong>Native macOS project organizer, file inspector & Git safety companion.</strong><br/>
-  Built with Swift &amp; SwiftUI in a Braun / Dieter Rams industrial aesthetic (adaptive Light &amp; Dark themes, EN / RU).
+  <strong>Braun-inspired native macOS project organizer &amp; 1-click Git rollback safety net for AI coding.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mavwork/Folio/releases/latest">
+    <img src="https://img.shields.io/badge/Download-macOS%2014%2B-E85D26?style=for-the-badge" alt="Download Folio for macOS" />
+  </a>
+  <img src="https://img.shields.io/badge/SwiftUI-Native%20App-1B1A17?style=for-the-badge" alt="Native SwiftUI" />
+  <img src="https://img.shields.io/badge/License-MIT-5C584F?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p align="center">
@@ -19,35 +26,40 @@
 
 ---
 
+## Why Folio?
+
+Most project tools are either heavy Electron apps or overloaded purple-gradient dashboards. **Folio** is a fast, native SwiftUI utility inspired by **Dieter Rams / Braun** industrial design — built to keep all your local projects organized and give you an instant **Git safety net** when AI coding agents edit your code.
+
 ## Features
 
-- **Whole-Mac Project Discovery & Instant Cache** — automatically finds your projects across `~` (skipping `node_modules`, `.git`, `.build`, `DerivedData`, `venv`, `dist`, etc.) and caches results for instant startup.
-- **File Analytics & Breakdown** — size, file & folder counts, last modified timestamps, auto-detected tech stack, interactive category breakdown, and top extensions.
-- **Fast File Operations** — copy full or relative paths, copy project file tree, copy files to Finder clipboard (`Cmd+V`), inline text preview, and 1-click **Open HTML in default browser**.
-- **Native Finder Integration** — right-click any folder in Finder → **Добавить в ProjectHub** (or drag & drop a folder into the window) to add it as a standalone project.
-- **GitHub & AI Safety Checkpoints** — link any folder to GitHub in 1 click (auto `git init` + smart `.gitignore`), create instant checkpoints before AI edits, view live `git diff`, spin up sandbox branches, and safely roll back to any commit (with automatic backup branch creation).
-- **Hide Noise** — hide non-project folders (like game or archive folders) and restore them anytime from the sidebar.
-- **Adaptive Braun Theme** — automatically follows macOS Light (warm anodized stone `#F7F5F0`) and Dark (matte charcoal `#141412`) appearance with signal-orange (`#E85D26`) accents.
+- **Whole-Mac Project Discovery & Instant Cache** — scans your Mac projects automatically (skipping `node_modules`, `.git`, `.build`, `DerivedData`, `venv`, `dist`, etc.) and loads cached results in 0ms on launch.
+- **File Analytics & Fast Actions** — size, file/folder counts, tech stack detection, interactive type & extension filters, quick text preview, path/tree copy, Finder copy (`⌘V`), and **1-click Open HTML in default browser**.
+- **GitHub & AI Safety Checkpoints** — link any folder to GitHub in 1 click (auto `git init` + smart `.gitignore`), save checkpoints before AI edits, inspect live `git diff`, spin up isolated **AI sandbox branches**, **Merge → main**, or **Roll back** to any commit (with automatic safety backup branches).
+- **Native Finder Integration** — right-click any folder in Finder → **Add to Folio** (or drag & drop a folder into the window) to add it as a standalone project.
+- **Hide Clutter** — hide non-project folders (games, archives, temp folders) with 1-click restore from the sidebar.
+- **Adaptive Braun Light & Dark Themes** — automatically follows macOS system appearance, plus instant **EN / RU** language switch (`⌘⇧L`).
 
-## Requirements
+## Download & Install
 
-- macOS 14.0+ (Apple Silicon / Intel)
-- Swift 6 toolchain (Xcode or macOS Command Line Tools)
-- `/usr/bin/git` (for GitHub & Checkpoint features)
+### Option 1: Download Prebuilt App
+1. Download `Folio-macOS-arm64.zip` from [**Latest Release**](https://github.com/mavwork/Folio/releases/latest).
+2. Unzip and drag `Folio.app` into `/Applications`.
+3. Since Folio is open-source and ad-hoc signed (no paid Apple Developer notarization yet), if macOS Gatekeeper blocks the first launch, run:
+   ```bash
+   xattr -cr /Applications/Folio.app
+   ```
 
-## Build & Install
-
+### Option 2: Build from Source (macOS 14+, Swift 6)
 ```bash
 git clone https://github.com/mavwork/Folio.git
 cd Folio
 ./build_app.sh
-cp -R ProjectHub.app /Applications/
+cp -R Folio.app /Applications/
 ```
 
 To pre-scan your Mac headlessly before first launch:
-
 ```bash
-/Applications/ProjectHub.app/Contents/MacOS/ProjectHub --prescan
+/Applications/Folio.app/Contents/MacOS/Folio --prescan
 ```
 
 ## Keyboard Shortcuts
@@ -55,6 +67,7 @@ To pre-scan your Mac headlessly before first launch:
 | Shortcut | Action |
 | :--- | :--- |
 | `⌘K` | Command Palette (search projects, files, actions) |
+| `⌘⇧L` | Switch Language (`EN` / `RU`) |
 | `⌘O` | Add folder as a standalone project |
 | `⌘R` | Rescan projects |
 | `⌘⇧R` | Auto-discover & scan whole Mac |

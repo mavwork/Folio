@@ -332,7 +332,7 @@ final class AppState {
         var foldersToAdd: [URL] = []
 
         for url in urls {
-            if url.scheme == "projecthub" {
+            if url.scheme == "folio" || url.scheme == "projecthub" {
                 if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
                    let pathItems = components.queryItems?.filter({ $0.name == "path" }) {
                     for item in pathItems {
@@ -531,6 +531,14 @@ final class AppState {
         guard let project = selectedProject else { return }
         runGitAction {
             await self.gitService.switchBranch(at: project.url, to: branch)
+        }
+    }
+
+    func mergeCurrentBranchIntoMain() {
+        guard let project = selectedProject else { return }
+        let current = gitStatus.branch
+        runGitAction {
+            await self.gitService.mergeIntoMain(at: project.url, from: current)
         }
     }
 

@@ -49,7 +49,7 @@ struct ProjectHubApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("ProjectHub") {
+        WindowGroup("Folio") {
             ContentView(state: appState)
                 .frame(minWidth: 1000, minHeight: 640)
                 .onOpenURL { url in

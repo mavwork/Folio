@@ -1,0 +1,35 @@
+name: Release Folio
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Folio.app
+        run: |
+          chmod +x ./build_app.sh
+          ./build_app.sh
+
+      - name: Package ZIP
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent Folio.app Folio-macOS-arm64.zip
+          shasum -a 256 Folio-macOS-arm64.zip > Folio-macOS-arm64.zip.sha256
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Folio-macOS-arm64.zip
+            Folio-macOS-arm64.zip.sha256
+          generate_release_notes: true

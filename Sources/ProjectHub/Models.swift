@@ -287,9 +287,13 @@ enum Formatters {
     }()
 
     static func bytes(_ count: Int64) -> String {
-        lock.withLock {
-            byteFormatter.string(fromByteCount: count)
-        }
+        let kb = Double(count) / 1000.0
+        let mb = kb / 1000.0
+        let gb = mb / 1000.0
+        if gb >= 1.0 { return String(format: "%.2f GB", gb) }
+        if mb >= 1.0 { return String(format: "%.1f MB", mb) }
+        if kb >= 1.0 { return String(format: "%.0f KB", kb) }
+        return "\(count) B"
     }
 
     static func compactBytes(_ count: Int64) -> String {

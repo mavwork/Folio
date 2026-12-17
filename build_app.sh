@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
-APP_NAME="ProjectHub"
+APP_NAME="Folio"
 APP_BUNDLE="$PROJECT_DIR/$APP_NAME.app"
 CONTENTS="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS/MacOS"
@@ -31,13 +31,13 @@ cat > "$CONTENTS/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>ru</string>
+    <string>en</string>
     <key>CFBundleExecutable</key>
     <string>$APP_NAME</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.local.projecthub</string>
+    <string>com.mavwork.folio</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -47,7 +47,7 @@ cat > "$CONTENTS/Info.plist" <<EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
+    <string>1.0.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
@@ -75,10 +75,10 @@ cat > "$CONTENTS/Info.plist" <<EOF
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>com.local.projecthub.url</string>
+            <string>com.mavwork.folio.url</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>projecthub</string>
+                <string>folio</string>
             </array>
         </dict>
     </array>
@@ -88,12 +88,12 @@ cat > "$CONTENTS/Info.plist" <<EOF
             <key>NSMenuItem</key>
             <dict>
                 <key>default</key>
-                <string>Добавить в ProjectHub</string>
+                <string>Add to Folio</string>
             </dict>
             <key>NSMessage</key>
             <string>addFolderToProjectHub</string>
             <key>NSPortName</key>
-            <string>ProjectHub</string>
+            <string>Folio</string>
             <key>NSRequiredContext</key>
             <dict/>
             <key>NSSendTypes</key>

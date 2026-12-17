@@ -229,6 +229,23 @@ struct GitSafetyView: View {
                 .buttonStyle(.plain)
                 .help(state.t("Create a sandbox branch so main stays untouched", "Создать отдельную ветку, чтобы ИИ не трогал main"))
 
+                if state.gitStatus.branch != "main" && state.gitStatus.branch != "master" && !state.gitStatus.branch.isEmpty {
+                    Button {
+                        state.mergeCurrentBranchIntoMain()
+                    } label: {
+                        Text(state.t("Merge → main", "Слить → main"))
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(BraunTheme.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5.5)
+                            .background(BraunTheme.bgElevated, in: RoundedRectangle(cornerRadius: 5))
+                            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.accent.opacity(0.55), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(state.isGitBusy)
+                    .help(state.t("Merge this branch into main", "Слить текущую ветку обратно в main"))
+                }
+
                 if let webURL = state.gitStatus.webURL {
                     Button {
                         ClipboardHelper.openInBrowser(webURL)

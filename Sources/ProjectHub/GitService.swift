@@ -302,9 +302,33 @@ struct GitService: Sendable {
         await Task.detached(priority: .userInitiated) {
             let res = Self.runGit(["checkout", branch], in: folderURL)
             if res.exitCode != 0 {
-                return .failure(GitActionError(message: "Не удалось переключить ветку: \(Self.shortError(res.stderr))"))
+                return .failure(GitActionError(message: "Failed to switch branch: \(Self.shortError(res.stderr))"))
             }
-            return .success("Активная ветка: \(branch)")
+            return .success("Switched to branch: \(branch)")
+        }.value
+    }
+
+    func mergeIntoMain(at folderURL: URL, from sourceBranch: String) async -> Result<String, GitActionError> {
+        await Task.detached(priority: .userInitiated) {
+            let branchesOut = Self.runGit(["branch", "--format=%(refname:short)"], in: folderURL).stdout
+            let branches = branchesOut.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }
+            let target = branches.contains("main") ? "main" : (branches.contains("master") ? "master" : "main")
+            guard sourceBranch != target else {
+                return .failure(GitActionError(message: "Already on \(target)"))
+            }
+
+            let checkoutRes = Self.runGit(["checkout", target], in: folderURL)
+            if checkoutRes.exitCode != 0 {
+                return .failure(GitActionError(message: "Checkout \(target) failed: \(Self.shortError(checkoutRes.stderr))"))
+            }
+
+            let mergeRes = Self.runGit(["merge", "--no-ff", sourceBranch, "-m", "Merge branch '\(sourceBranch)' into \(target)"], in: folderURL)
+            if mergeRes.exitCode != 0 {
+                _ = Self.runGit(["merge", "--abort"], in: folderURL)
+                _ = Self.runGit(["checkout", sourceBranch], in: folderURL)
+                return .failure(GitActionError(message: "Merge conflict detected — merge aborted cleanly. Resolve in terminal or editor."))
+            }
+            return .success("Merged \(sourceBranch) into \(target)")
         }.value
     }
 
