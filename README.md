@@ -41,9 +41,9 @@ Most project tools are either heavy Electron apps or overloaded purple-gradient 
 
 ## Download & Install
 
-### Option 1: Download Prebuilt App
-1. Download `Folio-macOS-arm64.zip` from [**Latest Release**](https://github.com/mavwork/Folio/releases/latest).
-2. Unzip and drag `Folio.app` into `/Applications`.
+### Option 1: Download DMG Installer
+1. Download `Folio-1.0.0.dmg` from [**Latest Release**](https://github.com/mavwork/Folio/releases/latest).
+2. Open the DMG and drag **Folio** into **Applications**.
 3. Since Folio is open-source and ad-hoc signed (no paid Apple Developer notarization yet), if macOS Gatekeeper blocks the first launch, run:
    ```bash
    xattr -cr /Applications/Folio.app
