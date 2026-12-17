@@ -39,7 +39,7 @@ struct CommandPaletteView: View {
                     Circle()
                         .fill(BraunTheme.accent)
                         .frame(width: 8, height: 8)
-                    TextField("Найти проект, файл или действие...", text: $state.commandQuery)
+                    TextField(state.t("Find project, file, or action...", "Найти проект, файл или действие..."), text: $state.commandQuery)
                         .textFieldStyle(.plain)
                         .font(.system(size: 13.5))
                         .foregroundStyle(BraunTheme.textPrimary)
@@ -60,26 +60,26 @@ struct CommandPaletteView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
-                            sectionHeader("ДЕЙСТВИЯ")
-                            paletteActionRow(title: "Копировать путь к проекту / выбранным файлам", shortcut: "⌘⇧C") {
+                            sectionHeader(state.t("ACTIONS", "ДЕЙСТВИЯ"))
+                            paletteActionRow(title: state.t("Copy path of project / selected files", "Копировать путь к проекту / выбранным файлам"), shortcut: "⌘⇧C") {
                                 state.isCommandPaletteOpen = false
                                 state.copySelectedPaths(relative: false)
                             }
-                            paletteActionRow(title: "Копировать структуру текущего проекта", shortcut: "⌘T") {
+                            paletteActionRow(title: state.t("Copy project file tree", "Копировать структуру текущего проекта"), shortcut: "⌘T") {
                                 state.isCommandPaletteOpen = false
                                 state.copyCurrentProjectTree()
                             }
                             if let project = state.selectedProject {
-                                paletteActionRow(title: "Скрыть проект «\(project.name)»", shortcut: "") {
+                                paletteActionRow(title: state.t("Hide \"\(project.name)\"", "Скрыть проект «\(project.name)»"), shortcut: "") {
                                     state.isCommandPaletteOpen = false
                                     state.hideProject(project)
                                 }
                             }
-                            paletteActionRow(title: "Пересканировать весь Mac", shortcut: "⌘⇧R") {
+                            paletteActionRow(title: state.t("Scan whole Mac", "Пересканировать весь Mac"), shortcut: "⌘⇧R") {
                                 state.isCommandPaletteOpen = false
                                 state.scanWholeMac()
                             }
-                            paletteActionRow(title: "Добавить папку с проектами...", shortcut: "⌘O") {
+                            paletteActionRow(title: state.t("Add project folder...", "Добавить папку с проектами..."), shortcut: "⌘O") {
                                 state.isCommandPaletteOpen = false
                                 state.pickAndAddFolder()
                             }
@@ -87,7 +87,7 @@ struct CommandPaletteView: View {
 
                         if !matchingProjects.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                sectionHeader("ПРОЕКТЫ (\(matchingProjects.count))")
+                                sectionHeader(state.t("PROJECTS (\(matchingProjects.count))", "ПРОЕКТЫ (\(matchingProjects.count))"))
                                 ForEach(matchingProjects) { project in
                                     Button {
                                         state.selectProject(project.id)
@@ -120,7 +120,7 @@ struct CommandPaletteView: View {
 
                         if !matchingFiles.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                sectionHeader("ФАЙЛЫ")
+                                sectionHeader(state.t("FILES", "ФАЙЛЫ"))
                                 ForEach(matchingFiles) { file in
                                     Button {
                                         if file.isHTML {
@@ -138,7 +138,7 @@ struct CommandPaletteView: View {
                                                 .truncationMode(.middle)
                                             Spacer()
                                             if file.isHTML {
-                                                Text("Браузер ↗")
+                                                Text(state.t("Browser ↗", "Браузер ↗"))
                                                     .font(.system(size: 10, weight: .semibold))
                                                     .foregroundStyle(BraunTheme.accent)
                                             }

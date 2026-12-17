@@ -2,6 +2,17 @@ import AppKit
 import Foundation
 import SwiftUI
 
+enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
+    case en = "EN"
+    case ru = "RU"
+
+    var id: String { rawValue }
+
+    var locale: Locale {
+        Locale(identifier: self == .en ? "en_US" : "ru_RU")
+    }
+}
+
 enum FileCategory: String, CaseIterable, Sendable, Identifiable, Hashable, Codable {
     case code = "Код"
     case data = "Конфиги"
@@ -12,6 +23,19 @@ enum FileCategory: String, CaseIterable, Sendable, Identifiable, Hashable, Codab
     case other = "Прочее"
 
     var id: String { rawValue }
+
+    func label(_ lang: AppLanguage) -> String {
+        switch (self, lang) {
+        case (.code, .en): return "Code"
+        case (.data, .en): return "Config"
+        case (.document, .en): return "Docs"
+        case (.image, .en): return "Images"
+        case (.media, .en): return "Media"
+        case (.archive, .en): return "Archives"
+        case (.other, .en): return "Other"
+        default: return rawValue
+        }
+    }
 
     var color: Color {
         switch self {
@@ -182,23 +206,45 @@ struct CachedScanSnapshot: Codable, Sendable {
 }
 
 enum ProjectSortOption: String, CaseIterable, Identifiable {
-    case modifiedDesc = "Дата ↓"
-    case modifiedAsc = "Дата ↑"
-    case sizeDesc = "Размер ↓"
-    case sizeAsc = "Размер ↑"
-    case filesDesc = "Файлы ↓"
-    case nameAsc = "Имя А–Я"
+    case modifiedDesc = "Date ↓"
+    case modifiedAsc = "Date ↑"
+    case sizeDesc = "Size ↓"
+    case sizeAsc = "Size ↑"
+    case filesDesc = "Files ↓"
+    case nameAsc = "Name A–Z"
 
     var id: String { rawValue }
+
+    func label(_ lang: AppLanguage) -> String {
+        if lang == .en { return rawValue }
+        switch self {
+        case .modifiedDesc: return "Дата ↓"
+        case .modifiedAsc: return "Дата ↑"
+        case .sizeDesc: return "Размер ↓"
+        case .sizeAsc: return "Размер ↑"
+        case .filesDesc: return "Файлы ↓"
+        case .nameAsc: return "Имя А–Я"
+        }
+    }
 }
 
 enum FileSortOption: String, CaseIterable, Identifiable {
-    case sizeDesc = "Размер ↓"
-    case modifiedDesc = "Дата ↓"
-    case nameAsc = "Имя А–Я"
-    case extAsc = "Тип"
+    case sizeDesc = "Size ↓"
+    case modifiedDesc = "Date ↓"
+    case nameAsc = "Name A–Z"
+    case extAsc = "Type"
 
     var id: String { rawValue }
+
+    func label(_ lang: AppLanguage) -> String {
+        if lang == .en { return rawValue }
+        switch self {
+        case .sizeDesc: return "Размер ↓"
+        case .modifiedDesc: return "Дата ↓"
+        case .nameAsc: return "Имя А–Я"
+        case .extAsc: return "Тип"
+        }
+    }
 }
 
 enum Formatters {
@@ -210,7 +256,15 @@ enum Formatters {
         return f
     }()
 
-    private nonisolated(unsafe) static let shortDateFormatter: DateFormatter = {
+    private static let shortDateFormatterEN: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US")
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        return f
+    }()
+
+    private static let shortDateFormatterRU: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "ru_RU")
         f.dateStyle = .medium
@@ -218,7 +272,14 @@ enum Formatters {
         return f
     }()
 
-    private nonisolated(unsafe) static let relativeDateFormatter: RelativeDateTimeFormatter = {
+    private nonisolated(unsafe) static let relativeDateFormatterEN: RelativeDateTimeFormatter = {
+        let f = RelativeDateTimeFormatter()
+        f.locale = Locale(identifier: "en_US")
+        f.unitsStyle = .abbreviated
+        return f
+    }()
+
+    private nonisolated(unsafe) static let relativeDateFormatterRU: RelativeDateTimeFormatter = {
         let f = RelativeDateTimeFormatter()
         f.locale = Locale(identifier: "ru_RU")
         f.unitsStyle = .abbreviated
@@ -241,15 +302,15 @@ enum Formatters {
         return "\(count)B"
     }
 
-    static func shortDate(_ date: Date) -> String {
+    static func shortDate(_ date: Date, lang: AppLanguage = .en) -> String {
         lock.withLock {
-            shortDateFormatter.string(from: date)
+            (lang == .en ? shortDateFormatterEN : shortDateFormatterRU).string(from: date)
         }
     }
 
-    static func relativeDate(_ date: Date) -> String {
+    static func relativeDate(_ date: Date, lang: AppLanguage = .en) -> String {
         lock.withLock {
-            relativeDateFormatter.localizedString(for: date, relativeTo: Date())
+            (lang == .en ? relativeDateFormatterEN : relativeDateFormatterRU).localizedString(for: date, relativeTo: Date())
         }
     }
 }

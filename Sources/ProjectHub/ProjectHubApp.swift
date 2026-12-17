@@ -59,37 +59,42 @@ struct ProjectHubApp: App {
         .defaultSize(width: 1260, height: 800)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Командная палитра...") {
+                Button("Command Palette...") {
                     appState.commandQuery = ""
                     appState.isCommandPaletteOpen.toggle()
                 }
                 .keyboardShortcut("k", modifiers: [.command])
 
+                Button("Switch Language (EN / RU)") {
+                    appState.toggleLanguage()
+                }
+                .keyboardShortcut("l", modifiers: [.command, .shift])
+
                 Divider()
 
-                Button("Добавить папку как проект...") {
+                Button("Add Project Folder...") {
                     appState.pickAndAddFolder()
                 }
                 .keyboardShortcut("o", modifiers: [.command])
 
-                Button("Обновить проекты") {
+                Button("Rescan Projects") {
                     appState.rescan()
                 }
                 .keyboardShortcut("r", modifiers: [.command])
 
-                Button("Сканировать весь Mac") {
+                Button("Scan Whole Mac") {
                     appState.scanWholeMac()
                 }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
 
                 Divider()
 
-                Button("Копировать путь") {
+                Button("Copy Path") {
                     appState.copySelectedPaths(relative: false)
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
 
-                Button("Копировать структуру проекта") {
+                Button("Copy Project Tree") {
                     appState.copyCurrentProjectTree()
                 }
                 .keyboardShortcut("t", modifiers: [.command])

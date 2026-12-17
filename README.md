@@ -6,7 +6,15 @@
 
 <p align="center">
   <strong>Native macOS project organizer, file inspector & Git safety companion.</strong><br/>
-  Built with Swift &amp; SwiftUI in a Braun / Dieter Rams industrial aesthetic (adaptive Light &amp; Dark themes).
+  Built with Swift &amp; SwiftUI in a Braun / Dieter Rams industrial aesthetic (adaptive Light &amp; Dark themes, EN / RU).
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-light.png" alt="Folio Light Theme — Files & Analytics" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-dark-git.png" alt="Folio Dark Theme — GitHub & AI Safety Checkpoints" width="100%" />
 </p>
 
 ---

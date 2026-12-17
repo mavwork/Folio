@@ -22,7 +22,7 @@ struct ContentView: View {
                             VStack(spacing: 10) {
                                 ProgressView()
                                     .controlSize(.regular)
-                                Text("Сканирование проектов...")
+                                Text(state.t("Scanning projects...", "Сканирование проектов..."))
                                     .font(.system(size: 12, design: .monospaced))
                                     .foregroundStyle(BraunTheme.textSecondary)
                             }
@@ -37,7 +37,6 @@ struct ContentView: View {
             }
             .background(BraunTheme.bgCanvas)
 
-            // Crisp Industrial Toast
             if let toast = state.toastMessage {
                 HStack(spacing: 8) {
                     Circle()
@@ -81,15 +80,15 @@ struct ContentView: View {
     // MARK: - Top Bar
 
     private var topBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             HStack(spacing: 10) {
                 HStack(spacing: 6) {
                     Circle()
                         .fill(BraunTheme.accent)
                         .frame(width: 8, height: 8)
-                    Text("PROJECTHUB")
+                    Text("FOLIO")
                         .font(.system(size: 12, weight: .bold))
-                        .tracking(1.2)
+                        .tracking(1.4)
                         .foregroundStyle(BraunTheme.textPrimary)
                 }
 
@@ -97,9 +96,14 @@ struct ContentView: View {
                     .fill(BraunTheme.border)
                     .frame(width: 1, height: 14)
 
-                Text("\(state.visibleProjects.count) проектов · \(Formatters.bytes(state.totalProjectsSize)) · \(state.totalFilesCount) ф.")
-                    .font(.system(size: 11.5, design: .monospaced))
-                    .foregroundStyle(BraunTheme.textSecondary)
+                Text(
+                    state.t(
+                        "\(state.visibleProjects.count) projects · \(Formatters.bytes(state.totalProjectsSize)) · \(state.totalFilesCount) files",
+                        "\(state.visibleProjects.count) проектов · \(Formatters.bytes(state.totalProjectsSize)) · \(state.totalFilesCount) ф."
+                    )
+                )
+                .font(.system(size: 11.5, design: .monospaced))
+                .foregroundStyle(BraunTheme.textSecondary)
 
                 if state.isScanning {
                     ProgressView()
@@ -110,6 +114,21 @@ struct ContentView: View {
 
             Spacer()
 
+            // Language Switch (EN / RU)
+            Button {
+                state.toggleLanguage()
+            } label: {
+                Text(state.language.rawValue)
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(BraunTheme.textSecondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(BraunTheme.bgElevated, in: RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .help(state.t("Switch language (EN / RU)", "Переключить язык (EN / RU)"))
+
             // Ignore cache switch
             Button {
                 state.ignoreBuildFolders.toggle()
@@ -118,7 +137,7 @@ struct ContentView: View {
                     Circle()
                         .fill(state.ignoreBuildFolders ? BraunTheme.accent : BraunTheme.border)
                         .frame(width: 6, height: 6)
-                    Text("Без кэша")
+                    Text(state.t("No Cache", "Без кэша"))
                         .font(.system(size: 11.5, weight: .medium))
                 }
                 .foregroundStyle(BraunTheme.textPrimary)
@@ -128,13 +147,13 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .help("Игнорировать node_modules, .git, .build, DerivedData, venv, dist")
+            .help(state.t("Ignore node_modules, .git, .build, DerivedData, venv, dist", "Игнорировать node_modules, .git, .build, DerivedData, venv, dist"))
 
             // Whole Mac scan
             Button {
                 state.scanWholeMac()
             } label: {
-                Text("Весь Mac")
+                Text(state.t("Scan Mac", "Весь Mac"))
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(BraunTheme.textSecondary)
                     .padding(.horizontal, 10)
@@ -144,13 +163,13 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .disabled(state.isScanning)
-            .help("Пересканировать все папки проектов на Mac (⌘⇧R)")
+            .help(state.t("Scan all project folders on Mac (⌘⇧R)", "Пересканировать все папки проектов на Mac (⌘⇧R)"))
 
             // Add Folder
             Button {
                 state.pickAndAddFolder()
             } label: {
-                Text("+ Папка")
+                Text(state.t("+ Folder", "+ Папка"))
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(BraunTheme.textPrimary)
                     .padding(.horizontal, 10)
@@ -159,7 +178,7 @@ struct ContentView: View {
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .help("Добавить папку с проектами (⌘O)")
+            .help(state.t("Add project folder (⌘O)", "Добавить папку с проектами (⌘O)"))
 
             // Braun Signal Orange ⌘K Action
             Button {
@@ -169,7 +188,7 @@ struct ContentView: View {
                 HStack(spacing: 5) {
                     Text("⌘K")
                         .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                    Text("Поиск")
+                    Text(state.t("Search", "Поиск"))
                         .font(.system(size: 11.5, weight: .semibold))
                 }
                 .foregroundStyle(.white)
@@ -193,7 +212,7 @@ struct ContentView: View {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 11))
                         .foregroundStyle(BraunTheme.textMuted)
-                    TextField("Фильтр проектов...", text: $state.projectSearchText)
+                    TextField(state.t("Filter projects...", "Фильтр проектов..."), text: $state.projectSearchText)
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundStyle(BraunTheme.textPrimary)
@@ -214,7 +233,7 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
 
                 HStack {
-                    Text("ПРОЕКТЫ · \(state.filteredProjects.count)")
+                    Text(state.t("PROJECTS · \(state.filteredProjects.count)", "ПРОЕКТЫ · \(state.filteredProjects.count)"))
                         .font(.system(size: 10, weight: .semibold, design: .monospaced))
                         .tracking(0.6)
                         .foregroundStyle(BraunTheme.textMuted)
@@ -225,7 +244,7 @@ struct ContentView: View {
                                 state.projectSort = opt
                             } label: {
                                 HStack {
-                                    Text(opt.rawValue)
+                                    Text(opt.label(state.language))
                                     if state.projectSort == opt {
                                         Image(systemName: "checkmark")
                                     }
@@ -234,7 +253,7 @@ struct ContentView: View {
                         }
                     } label: {
                         HStack(spacing: 4) {
-                            Text(state.projectSort.rawValue)
+                            Text(state.projectSort.label(state.language))
                                 .font(.system(size: 11, design: .monospaced))
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 9))
@@ -253,7 +272,7 @@ struct ContentView: View {
                             HStack(spacing: 5) {
                                 Image(systemName: state.showRootsSection ? "chevron.down" : "chevron.right")
                                     .font(.system(size: 9, weight: .semibold))
-                                Text("Источники (\(state.rootFolders.count))")
+                                Text(state.t("Sources (\(state.rootFolders.count))", "Источники (\(state.rootFolders.count))"))
                                     .font(.system(size: 11, design: .monospaced))
                                 Spacer()
                             }
@@ -293,30 +312,29 @@ struct ContentView: View {
 
             Rectangle().fill(BraunTheme.border).frame(height: 1)
 
-            // Clean Braun Project List
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(state.filteredProjects) { project in
                         let isSelected = state.selectedProjectID == project.id
-                        BraunProjectRow(project: project, isSelected: isSelected)
+                        BraunProjectRow(project: project, isSelected: isSelected, lang: state.language)
                             .contentShape(Rectangle())
                             .onTapGesture {
                                 state.selectProject(project.id)
                             }
                             .contextMenu {
-                                Button("Открыть в Finder") {
+                                Button(state.t("Reveal in Finder", "Открыть в Finder")) {
                                     ClipboardHelper.revealInFinder([project.url])
                                 }
-                                Button("Копировать путь") {
+                                Button(state.t("Copy Path", "Копировать путь")) {
                                     ClipboardHelper.copyText(project.url.path)
-                                    state.showToast("Путь скопирован")
+                                    state.showToast(state.t("Path copied", "Путь скопирован"))
                                 }
-                                Button("Копировать структуру") {
+                                Button(state.t("Copy File Tree", "Копировать структуру")) {
                                     let msg = ClipboardHelper.copyProjectTreeForAI(project)
                                     state.showToast(msg)
                                 }
                                 Divider()
-                                Button("Скрыть проект") {
+                                Button(state.t("Hide Project", "Скрыть проект")) {
                                     state.hideProject(project)
                                 }
                             }
@@ -332,7 +350,6 @@ struct ContentView: View {
                 .padding(.vertical, 6)
             }
 
-            // Hidden Projects Footer
             if !state.hiddenProjects.isEmpty {
                 Rectangle().fill(BraunTheme.border).frame(height: 1)
                 VStack(alignment: .leading, spacing: 6) {
@@ -343,7 +360,7 @@ struct ContentView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: state.showHiddenSection ? "chevron.down" : "chevron.right")
                                     .font(.system(size: 9, weight: .semibold))
-                                Text("Скрытые (\(state.hiddenProjects.count))")
+                                Text(state.t("Hidden (\(state.hiddenProjects.count))", "Скрытые (\(state.hiddenProjects.count))"))
                                     .font(.system(size: 11, design: .monospaced))
                             }
                             .foregroundStyle(BraunTheme.textSecondary)
@@ -353,7 +370,7 @@ struct ContentView: View {
                         Spacer()
 
                         if state.showHiddenSection {
-                            Button("Показать все") {
+                            Button(state.t("Restore All", "Показать все")) {
                                 state.unhideAllProjects()
                             }
                             .font(.system(size: 10.5, weight: .medium, design: .monospaced))
@@ -372,7 +389,7 @@ struct ContentView: View {
                                             .foregroundStyle(BraunTheme.textPrimary)
                                             .lineLimit(1)
                                         Spacer()
-                                        Button("Вернуть") {
+                                        Button(state.t("Restore", "Вернуть")) {
                                             state.unhideProject(hidden)
                                         }
                                         .font(.system(size: 10.5, weight: .medium))
@@ -399,15 +416,15 @@ struct ContentView: View {
 
     private var emptyState: some View {
         VStack(spacing: 14) {
-            Text("Проекты не найдены")
+            Text(state.t("No Projects Found", "Проекты не найдены"))
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(BraunTheme.textPrimary)
-            Text("Нажмите «Весь Mac» или добавьте папку с проектами.")
+            Text(state.t("Click \"Scan Mac\" to auto-discover projects or add a folder.", "Нажмите «Весь Mac» или добавьте папку с проектами."))
                 .font(.system(size: 12))
                 .foregroundStyle(BraunTheme.textSecondary)
 
             HStack(spacing: 8) {
-                Button("Сканировать весь Mac") {
+                Button(state.t("Scan Whole Mac", "Сканировать весь Mac")) {
                     state.scanWholeMac()
                 }
                 .font(.system(size: 12, weight: .semibold))
@@ -417,7 +434,7 @@ struct ContentView: View {
                 .background(BraunTheme.accent, in: RoundedRectangle(cornerRadius: 5))
                 .buttonStyle(.plain)
 
-                Button("Выбрать папку") {
+                Button(state.t("Choose Folder", "Выбрать папку")) {
                     state.pickAndAddFolder()
                 }
                 .font(.system(size: 12, weight: .medium))
@@ -437,6 +454,7 @@ struct ContentView: View {
 struct BraunProjectRow: View {
     let project: ProjectItem
     let isSelected: Bool
+    let lang: AppLanguage
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
@@ -454,9 +472,9 @@ struct BraunProjectRow: View {
                 }
 
                 HStack(spacing: 6) {
-                    Text("\(project.fileCount) ф.")
+                    Text(lang == .en ? "\(project.fileCount) files" : "\(project.fileCount) ф.")
                     Text("·")
-                    Text(Formatters.relativeDate(project.modifiedDate))
+                    Text(Formatters.relativeDate(project.modifiedDate, lang: lang))
                     if let stack = project.detectedStack.first {
                         Text("·")
                         Text(stack)

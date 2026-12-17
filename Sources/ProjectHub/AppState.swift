@@ -3,10 +3,18 @@ import Foundation
 import Observation
 
 enum DetailViewMode: String, CaseIterable, Identifiable {
-    case list = "Файлы"
-    case git = "GitHub и Сейф"
+    case list = "Files"
+    case git = "GitHub & Safety"
 
     var id: String { rawValue }
+
+    func label(_ lang: AppLanguage) -> String {
+        if lang == .en { return rawValue }
+        switch self {
+        case .list: return "Файлы"
+        case .git: return "GitHub и Сейф"
+        }
+    }
 }
 
 struct FolderGroup: Identifiable, Sendable {
@@ -27,6 +35,21 @@ final class AppState {
     private static let ignoreBuildKey = "ProjectHub.ignoreBuildFolders.v1"
     private static let hiddenProjectsKey = "ProjectHub.hiddenProjects.v1"
     private static let notesStorageKey = "ProjectHub.projectNotes.v1"
+    private static let languageStorageKey = "ProjectHub.language.v1"
+
+    var language: AppLanguage = .en {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: Self.languageStorageKey)
+        }
+    }
+
+    func t(_ en: String, _ ru: String) -> String {
+        language == .en ? en : ru
+    }
+
+    func toggleLanguage() {
+        language = (language == .en) ? .ru : .en
+    }
 
     var rootFolders: [URL] = []
     var standaloneProjectFolders: [URL] = []
@@ -114,6 +137,10 @@ final class AppState {
     private var toastTask: Task<Void, Never>?
 
     init() {
+        if let savedLang = UserDefaults.standard.string(forKey: Self.languageStorageKey),
+           let parsed = AppLanguage(rawValue: savedLang) {
+            language = parsed
+        }
         if UserDefaults.standard.object(forKey: Self.ignoreBuildKey) != nil {
             ignoreBuildFolders = UserDefaults.standard.bool(forKey: Self.ignoreBuildKey)
         }
@@ -263,19 +290,19 @@ final class AppState {
         if selectedProjectID == project.id {
             selectProject(displayedProjects.first?.id)
         }
-        showToast("Скрыт проект: \(project.name)")
+        showToast(t("Hidden: \(project.name)", "Скрыт проект: \(project.name)"))
     }
 
     func unhideProject(_ project: ProjectItem) {
         hiddenProjectPaths.remove(project.url.path)
         saveHiddenProjects()
-        showToast("Восстановлен: \(project.name)")
+        showToast(t("Restored: \(project.name)", "Восстановлен: \(project.name)"))
     }
 
     func unhideAllProjects() {
         hiddenProjectPaths.removeAll()
         saveHiddenProjects()
-        showToast("Все скрытые проекты восстановлены")
+        showToast(t("All hidden projects restored", "Все скрытые проекты восстановлены"))
     }
 
     func scanWholeMac() {
@@ -290,8 +317,8 @@ final class AppState {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Добавить папку"
-        panel.message = "Выберите папку с проектами для сканирования"
+        panel.prompt = t("Add Folder", "Добавить папку")
+        panel.message = t("Choose a project folder to add", "Выберите папку с проектами для сканирования")
 
         if panel.runModal() == .OK {
             for url in panel.urls {
@@ -362,7 +389,7 @@ final class AppState {
                     self.projects.append(item)
                 }
                 self.selectProject(item.id)
-                self.showToast("Добавлен проект: \(item.name)")
+                self.showToast(self.t("Added project: \(item.name)", "Добавлен проект: \(item.name)"))
                 self.persistCacheInBackground()
             }
         }
@@ -585,7 +612,7 @@ final class AppState {
             showToast(msg)
         } else if let project = selectedProject {
             ClipboardHelper.copyText(project.url.path)
-            showToast("Путь к проекту скопирован")
+            showToast(t("Project path copied", "Путь к проекту скопирован"))
         }
     }
 

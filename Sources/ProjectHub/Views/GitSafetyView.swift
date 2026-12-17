@@ -47,60 +47,72 @@ struct GitSafetyView: View {
         .sheet(item: $state.diffPreviewFile) { file in
             GitDiffSheet(file: file, state: state)
         }
-        .alert("Откатить все несохранённые правки?", isPresented: $state.confirmDiscardAll) {
-            Button("Отмена", role: .cancel) {}
-            Button("Откатить к последнему чекпоинту", role: .destructive) {
+        .alert(state.t("Discard all uncommitted changes?", "Откатить все несохранённые правки?"), isPresented: $state.confirmDiscardAll) {
+            Button(state.t("Cancel", "Отмена"), role: .cancel) {}
+            Button(state.t("Revert to Last Checkpoint", "Откатить к последнему чекпоинту"), role: .destructive) {
                 state.discardAllUncommittedChanges()
             }
         } message: {
-            Text("Все текущие незакоммиченные изменения и новые файлы в «\(project.name)» будут удалены, проект вернётся к последнему чекпоинту.")
+            Text(state.t(
+                "All uncommitted edits and untracked files in \"\(project.name)\" will be removed, restoring the last checkpoint.",
+                "Все текущие незакоммиченные изменения и новые файлы в «\(project.name)» будут удалены, проект вернётся к последнему чекпоинту."
+            ))
         }
         .alert(
-            "Откатиться к чекпоинту \(state.commitPendingRollback?.shortHash ?? "")?",
+            state.t(
+                "Rollback to checkpoint \(state.commitPendingRollback?.shortHash ?? "")?",
+                "Откатиться к чекпоинту \(state.commitPendingRollback?.shortHash ?? "")?"
+            ),
             isPresented: Binding(
                 get: { state.commitPendingRollback != nil },
                 set: { if !$0 { state.commitPendingRollback = nil } }
             )
         ) {
-            Button("Отмена", role: .cancel) {
+            Button(state.t("Cancel", "Отмена"), role: .cancel) {
                 state.commitPendingRollback = nil
             }
-            Button("Откатиться", role: .destructive) {
+            Button(state.t("Rollback", "Откатиться"), role: .destructive) {
                 if let c = state.commitPendingRollback {
                     state.rollbackToCommit(c)
                 }
             }
         } message: {
-            Text("Перед откатом ProjectHub автоматически создаст страховочную ветку backup/before-rollback-..., так что ты ничего не потеряешь.")
+            Text(state.t(
+                "A safety branch backup/before-rollback-... is created automatically before rolling back, so nothing is ever lost.",
+                "Перед откатом автоматически создаётся страховочная ветка backup/before-rollback-..., так что ты ничего не потеряешь."
+            ))
         }
     }
 
-    // MARK: - Setup (Not yet a Git repo)
+    // MARK: - Setup
 
     private var setupGitView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("ЗАЩИТА ПРОЕКТА И GITHUB")
+                    Text(state.t("PROJECT SAFETY & GITHUB", "ЗАЩИТА ПРОЕКТА И GITHUB"))
                         .font(.system(size: 10, weight: .semibold, design: .monospaced))
                         .tracking(0.8)
                         .foregroundStyle(BraunTheme.textMuted)
-                    Text("Привяжи «\(project.name)» к GitHub")
+                    Text(state.t("Link \"\(project.name)\" to GitHub", "Привяжи «\(project.name)» к GitHub"))
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(BraunTheme.textPrimary)
-                    Text("ProjectHub инициализирует Git, создаст чистый .gitignore (без node_modules, .env и мусора), сохранит начальный чекпоинт и подключит GitHub. После этого сможешь фиксировать рабочее состояние перед правками ИИ и откатываться за 1 клик.")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(BraunTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(state.t(
+                        "Initializes Git, creates a clean .gitignore (excluding node_modules, .env, build artifacts), commits the initial checkpoint, and connects GitHub so you can snapshot before AI edits and roll back in 1 click.",
+                        "Инициализирует Git, создаст чистый .gitignore (без node_modules, .env и мусора), сохранит начальный чекпоинт и подключит GitHub. После этого сможешь фиксировать рабочее состояние перед правками ИИ и откатываться за 1 клик."
+                    ))
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(BraunTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("URL РЕПОЗИТОРИЯ GITHUB")
+                        Text(state.t("GITHUB REPOSITORY URL", "URL РЕПОЗИТОРИЯ GITHUB"))
                             .font(.system(size: 10, weight: .semibold, design: .monospaced))
                             .foregroundStyle(BraunTheme.textMuted)
                         Spacer()
-                        Button("Создать новый на github.com ↗") {
+                        Button(state.t("Create new on github.com ↗", "Создать новый на github.com ↗")) {
                             if let url = URL(string: "https://github.com/new") {
                                 ClipboardHelper.openInBrowser(url)
                             }
@@ -110,7 +122,7 @@ struct GitSafetyView: View {
                         .buttonStyle(.plain)
                     }
 
-                    TextField("https://github.com/username/hackathon-project.git", text: $state.githubRemoteInput)
+                    TextField("https://github.com/username/project.git", text: $state.githubRemoteInput)
                         .textFieldStyle(.plain)
                         .font(.system(size: 12.5, design: .monospaced))
                         .foregroundStyle(BraunTheme.textPrimary)
@@ -120,7 +132,7 @@ struct GitSafetyView: View {
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(BraunTheme.border, lineWidth: 1))
 
                     Toggle(isOn: $state.pushOnLink) {
-                        Text("Сразу отправить первый коммит на GitHub (Push)")
+                        Text(state.t("Push initial commit immediately", "Сразу отправить первый коммит на GitHub (Push)"))
                             .font(.system(size: 12))
                             .foregroundStyle(BraunTheme.textSecondary)
                     }
@@ -134,7 +146,7 @@ struct GitSafetyView: View {
                                 if state.isGitBusy {
                                     ProgressView().controlSize(.mini)
                                 }
-                                Text("Привязать к GitHub")
+                                Text(state.t("Link to GitHub", "Привязать к GitHub"))
                                     .font(.system(size: 12, weight: .semibold))
                             }
                             .foregroundStyle(.white)
@@ -157,13 +169,11 @@ struct GitSafetyView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    // MARK: - Active Git & Safety Dashboard
+    // MARK: - Active Git Dashboard
 
     private var activeGitView: some View {
         VStack(spacing: 0) {
-            // Top Git Bar (Branch, Remote, Pull/Push)
             HStack(spacing: 10) {
-                // Branch switcher
                 Menu {
                     ForEach(state.gitStatus.branches, id: \.self) { br in
                         Button {
@@ -180,7 +190,7 @@ struct GitSafetyView: View {
                         }
                     }
                     Divider()
-                    Button("+ Новая ветка для ИИ...") {
+                    Button(state.t("+ New Sandbox Branch...", "+ Новая ветка для ИИ...")) {
                         state.newBranchName = ""
                         state.showNewBranchSheet = true
                     }
@@ -208,7 +218,7 @@ struct GitSafetyView: View {
                     state.newBranchName = ""
                     state.showNewBranchSheet = true
                 } label: {
-                    Text("+ Ветка для ИИ")
+                    Text(state.t("+ AI Branch", "+ Ветка для ИИ"))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(BraunTheme.textPrimary)
                         .padding(.horizontal, 10)
@@ -217,9 +227,8 @@ struct GitSafetyView: View {
                         .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .help("Создать отдельную ветку, чтобы ИИ не трогал main")
+                .help(state.t("Create a sandbox branch so main stays untouched", "Создать отдельную ветку, чтобы ИИ не трогал main"))
 
-                // Remote GitHub link or Link button
                 if let webURL = state.gitStatus.webURL {
                     Button {
                         ClipboardHelper.openInBrowser(webURL)
@@ -242,7 +251,7 @@ struct GitSafetyView: View {
                         state.githubRemoteInput = state.gitStatus.remoteURL ?? ""
                         state.showLinkGitHubSheet = true
                     } label: {
-                        Text("Привязать GitHub...")
+                        Text(state.t("Link GitHub...", "Привязать GitHub..."))
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(BraunTheme.accent)
                             .padding(.horizontal, 10)
@@ -279,7 +288,7 @@ struct GitSafetyView: View {
                     } label: {
                         Text(state.gitStatus.ahead > 0 ? "Push ↑\(state.gitStatus.ahead)" : "Push ↑")
                             .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(state.gitStatus.ahead > 0 ? .white : BraunTheme.textPrimary)
+                            .foregroundStyle(state.gitStatus.ahead > 0 ? BraunTheme.textOnDark : BraunTheme.textPrimary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5.5)
                             .background(state.gitStatus.ahead > 0 ? BraunTheme.bgSelected : BraunTheme.bgElevated, in: RoundedRectangle(cornerRadius: 5))
@@ -300,7 +309,7 @@ struct GitSafetyView: View {
                         .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .help("Обновить статус Git")
+                .help(state.t("Refresh Git status", "Обновить статус Git"))
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
@@ -310,7 +319,7 @@ struct GitSafetyView: View {
 
             // Checkpoint Creation Bar
             HStack(spacing: 8) {
-                TextField("Название чекпоинта (напр. «Перед рефакторингом ИИ»)", text: $state.checkpointMessage)
+                TextField(state.t("Checkpoint label (e.g. \"Before AI refactor\")", "Название чекпоинта (напр. «Перед рефакторингом ИИ»)"), text: $state.checkpointMessage)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(BraunTheme.textPrimary)
@@ -322,7 +331,7 @@ struct GitSafetyView: View {
                 Button {
                     state.createCheckpoint(pushAfter: false)
                 } label: {
-                    Text("Сохранить чекпоинт")
+                    Text(state.t("Save Checkpoint", "Сохранить чекпоинт"))
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
@@ -351,7 +360,7 @@ struct GitSafetyView: View {
                     Button {
                         state.confirmDiscardAll = true
                     } label: {
-                        Text("Откатить правки")
+                        Text(state.t("Discard Changes", "Откатить правки"))
                             .font(.system(size: 11.5, weight: .semibold))
                             .foregroundStyle(BraunTheme.accent)
                             .padding(.horizontal, 10)
@@ -361,7 +370,6 @@ struct GitSafetyView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(state.isGitBusy)
-                    .help("Сбросить все незакоммиченные правки к последнему чекпоинту")
                 }
             }
             .padding(.horizontal, 20)
@@ -370,17 +378,16 @@ struct GitSafetyView: View {
 
             Rectangle().fill(BraunTheme.border).frame(height: 1)
 
-            // Split: Changed Files (Left) | Checkpoint History (Right)
+            // Split: Changed Files | Checkpoint History
             HStack(spacing: 0) {
-                // Left: Changed files
                 VStack(spacing: 0) {
                     HStack {
-                        Text("ИЗМЕНЕНИЯ СЕЙЧАС (\(state.gitStatus.changedFiles.count))")
+                        Text(state.t("UNCOMMITTED CHANGES (\(state.gitStatus.changedFiles.count))", "ИЗМЕНЕНИЯ СЕЙЧАС (\(state.gitStatus.changedFiles.count))"))
                             .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
                             .tracking(0.6)
                             .foregroundStyle(BraunTheme.textMuted)
                         Spacer()
-                        Text("клик → diff")
+                        Text(state.t("click → diff", "клик → diff"))
                             .font(.system(size: 10, design: .monospaced))
                             .foregroundStyle(BraunTheme.textMuted)
                     }
@@ -392,10 +399,10 @@ struct GitSafetyView: View {
 
                     if state.gitStatus.changedFiles.isEmpty {
                         VStack(spacing: 6) {
-                            Text("Рабочая копия чистая")
+                            Text(state.t("Working tree clean", "Рабочая копия чистая"))
                                 .font(.system(size: 12.5, weight: .medium))
                                 .foregroundStyle(BraunTheme.textPrimary)
-                            Text("Все изменения сохранены в чекпоинте.")
+                            Text(state.t("All changes are saved in a checkpoint.", "Все изменения сохранены в чекпоинте."))
                                 .font(.system(size: 11))
                                 .foregroundStyle(BraunTheme.textMuted)
                         }
@@ -434,10 +441,9 @@ struct GitSafetyView: View {
 
                 Rectangle().fill(BraunTheme.border).frame(width: 1)
 
-                // Right: Checkpoint History with 1-click Rollback
                 VStack(spacing: 0) {
                     HStack {
-                        Text("ИСТОРИЯ ЧЕКПОИНТОВ (\(state.gitStatus.commits.count))")
+                        Text(state.t("CHECKPOINT HISTORY (\(state.gitStatus.commits.count))", "ИСТОРИЯ ЧЕКПОИНТОВ (\(state.gitStatus.commits.count))"))
                             .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
                             .tracking(0.6)
                             .foregroundStyle(BraunTheme.textMuted)
@@ -451,10 +457,10 @@ struct GitSafetyView: View {
 
                     if state.gitStatus.commits.isEmpty {
                         VStack(spacing: 6) {
-                            Text("Пока нет чекпоинтов")
+                            Text(state.t("No checkpoints yet", "Пока нет чекпоинтов"))
                                 .font(.system(size: 12.5, weight: .medium))
                                 .foregroundStyle(BraunTheme.textPrimary)
-                            Text("Нажми «Сохранить чекпоинт» выше.")
+                            Text(state.t("Click \"Save Checkpoint\" above.", "Нажми «Сохранить чекпоинт» выше."))
                                 .font(.system(size: 11))
                                 .foregroundStyle(BraunTheme.textMuted)
                         }
@@ -491,7 +497,7 @@ struct GitSafetyView: View {
                                         Spacer()
 
                                         if index == 0 {
-                                            Text("ТЕКУЩИЙ")
+                                            Text(state.t("CURRENT", "ТЕКУЩИЙ"))
                                                 .font(.system(size: 9, weight: .semibold, design: .monospaced))
                                                 .foregroundStyle(BraunTheme.textMuted)
                                                 .padding(.horizontal, 6)
@@ -499,7 +505,7 @@ struct GitSafetyView: View {
                                                 .background(BraunTheme.bgCard, in: RoundedRectangle(cornerRadius: 3))
                                                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(BraunTheme.border, lineWidth: 1))
                                         } else {
-                                            Button("Откатиться") {
+                                            Button(state.t("Rollback", "Откатиться")) {
                                                 state.commitPendingRollback = commit
                                             }
                                             .font(.system(size: 10.5, weight: .medium))
@@ -533,12 +539,12 @@ struct LinkGitHubSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Привязать «\(project.name)» к GitHub")
+            Text(state.t("Link \"\(project.name)\" to GitHub", "Привязать «\(project.name)» к GitHub"))
                 .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(BraunTheme.textPrimary)
 
             HStack {
-                Text("Вставь HTTPS или SSH ссылку на репозиторий:")
+                Text(state.t("Paste an HTTPS or SSH repository URL:", "Вставь HTTPS или SSH ссылку на репозиторий:"))
                     .font(.system(size: 12))
                     .foregroundStyle(BraunTheme.textSecondary)
                 Spacer()
@@ -562,7 +568,7 @@ struct LinkGitHubSheet: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
 
             Toggle(isOn: $state.pushOnLink) {
-                Text("Сразу отправить на GitHub (Push)")
+                Text(state.t("Push to GitHub immediately", "Сразу отправить на GitHub (Push)"))
                     .font(.system(size: 12))
                     .foregroundStyle(BraunTheme.textSecondary)
             }
@@ -570,7 +576,7 @@ struct LinkGitHubSheet: View {
 
             HStack {
                 Spacer()
-                Button("Отмена") {
+                Button(state.t("Cancel", "Отмена")) {
                     dismiss()
                 }
                 .font(.system(size: 12))
@@ -581,7 +587,7 @@ struct LinkGitHubSheet: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
                 .buttonStyle(.plain)
 
-                Button("Привязать") {
+                Button(state.t("Link", "Привязать")) {
                     state.linkCurrentProjectToGitHub()
                 }
                 .font(.system(size: 12, weight: .semibold))
@@ -605,14 +611,14 @@ struct NewBranchSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Новая ветка для работы ИИ")
+            Text(state.t("New Sandbox Branch for AI", "Новая ветка для работы ИИ"))
                 .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(BraunTheme.textPrimary)
-            Text("Все правки будут идти в новой ветке — основная ветка main останется полностью целой.")
+            Text(state.t("All edits stay isolated in this branch — main remains untouched.", "Все правки будут идти в новой ветке — основная ветка main останется полностью целой."))
                 .font(.system(size: 12))
                 .foregroundStyle(BraunTheme.textSecondary)
 
-            TextField("ai-feature (или оставь пустым для авто-имени)", text: $state.newBranchName)
+            TextField(state.t("ai-feature (leave empty for auto-name)", "ai-feature (или оставь пустым для авто-имени)"), text: $state.newBranchName)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12, design: .monospaced))
                 .foregroundStyle(BraunTheme.textPrimary)
@@ -623,7 +629,7 @@ struct NewBranchSheet: View {
 
             HStack {
                 Spacer()
-                Button("Отмена") { dismiss() }
+                Button(state.t("Cancel", "Отмена")) { dismiss() }
                     .font(.system(size: 12))
                     .foregroundStyle(BraunTheme.textSecondary)
                     .padding(.horizontal, 12)
@@ -632,7 +638,7 @@ struct NewBranchSheet: View {
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(BraunTheme.border, lineWidth: 1))
                     .buttonStyle(.plain)
 
-                Button("Создать ветку") {
+                Button(state.t("Create Branch", "Создать ветку")) {
                     state.createSandboxBranch()
                 }
                 .font(.system(size: 12, weight: .semibold))
@@ -661,12 +667,12 @@ struct GitDiffSheet: View {
                     Text(file.path)
                         .font(.system(size: 13.5, weight: .semibold, design: .monospaced))
                         .foregroundStyle(BraunTheme.textPrimary)
-                    Text("Git Diff · статус \(file.statusLabel)")
+                    Text("Git Diff · \(file.statusLabel)")
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(BraunTheme.textMuted)
                 }
                 Spacer()
-                Button("Закрыть") { dismiss() }
+                Button(state.t("Close", "Закрыть")) { dismiss() }
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(BraunTheme.textSecondary)
                     .padding(.horizontal, 10)
