@@ -7,6 +7,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSUpdateDynamicServices()
     }
 
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        true
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            for window in sender.windows {
+                window.makeKeyAndOrderFront(self)
+            }
+        }
+        sender.activate(ignoringOtherApps: true)
+        return true
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         Task { @MainActor in
             AppState.shared.handleIncomingURLs(urls)

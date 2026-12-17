@@ -55,10 +55,11 @@ osascript <<EOF
 tell application "Finder"
     tell disk "$APP_NAME"
         open
+        delay 0.5
         set current view of container window to icon view
         set toolbar visible of container window to false
         set statusbar visible of container window to false
-        set the bounds of container window to {240, 180, 860, 560}
+        set the bounds of container window to {240, 180, 860, 588}
         set viewOptions to the icon view options of container window
         set arrangement of viewOptions to not arranged
         set icon size of viewOptions to 96
@@ -67,7 +68,13 @@ tell application "Finder"
         set position of item "$APP_NAME.app" of container window to {165, 195}
         set position of item "Applications" of container window to {455, 195}
         update without registering applications
-        delay 2
+        delay 1
+        set the bounds of container window to {240, 180, 860, 588}
+        close
+        open
+        delay 1
+        set the bounds of container window to {240, 180, 860, 588}
+        delay 1
         close
     end tell
 end tell
